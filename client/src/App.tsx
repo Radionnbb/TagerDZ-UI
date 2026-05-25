@@ -5,12 +5,33 @@ import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
-
+import Auth from "./pages/Auth";
+import Onboarding from "./pages/Onboarding";
+import Dashboard from "./pages/Dashboard";
+import Orders from "./pages/Orders";
+import Products from "./pages/Products";
+import Conversations from "./pages/Conversations";
+import Profile from "./pages/Profile";
+import Payment from "./pages/Payment";
+import DeliverySetup from "./pages/DeliverySetup";
+import LinkAccount from "./pages/LinkAccount";
+import ForgotPassword from "./pages/ForgotPassword";
 
 function Router() {
   return (
     <Switch>
       <Route path={"/"} component={Home} />
+      <Route path={"/auth"} component={Auth} />
+      <Route path={"/forgot-password"} component={ForgotPassword} />
+      <Route path={"/onboarding"} component={Onboarding} />
+      <Route path={"/dashboard"} component={Dashboard} />
+      <Route path={"/orders"} component={Orders} />
+      <Route path={"/products"} component={Products} />
+      <Route path={"/conversations"} component={Conversations} />
+      <Route path={"/profile"} component={Profile} />
+      <Route path={"/payment"} component={Payment} />
+      <Route path={"/delivery-setup"} component={DeliverySetup} />
+      <Route path={"/link-account"} component={LinkAccount} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
