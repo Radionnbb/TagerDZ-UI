@@ -1,1 +1,99 @@
-import { useState } from 'react';\nimport { Button } from '@/components/ui/button';\nimport { Input } from '@/components/ui/input';\nimport { Label } from '@/components/ui/label';\nimport { Card } from '@/components/ui/card';\nimport { Mail, Lock, Eye, EyeOff, ArrowRight } from 'lucide-react';\nimport { useLocation } from 'wouter';\n\nexport default function Auth() {\n  const [, setLocation] = useLocation();\n  const [isLogin, setIsLogin] = useState(true);\n  const [showPassword, setShowPassword] = useState(false);\n  const [formData, setFormData] = useState({\n    email: '',\n    password: '',\n    confirmPassword: '',\n    fullName: '',\n  });\n  const [errors, setErrors] = useState<Record<string, string>>({});\n\n  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {\n    const { name, value } = e.target;\n    setFormData(prev => ({ ...prev, [name]: value }));\n    if (errors[name]) {\n      setErrors(prev => ({ ...prev, [name]: '' }));\n    }\n  };\n\n  const validateForm = () => {\n    const newErrors: Record<string, string> = {};\n    \n    if (!formData.email) {\n      newErrors.email = 'البريد الإلكتروني مطلوب';\n    } else if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(formData.email)) {\n      newErrors.email = 'البريد الإلكتروني غير صحيح';\n    }\n    \n    if (!formData.password) {\n      newErrors.password = 'كلمة المرور مطلوبة';\n    } else if (formData.password.length < 6) {\n      newErrors.password = 'كلمة المرور يجب أن تكون 6 أحرف على الأقل';\n    }\n    \n    if (!isLogin) {\n      if (!formData.fullName) {\n        newErrors.fullName = 'الاسم الكامل مطلوب';\n      }\n      if (formData.password !== formData.confirmPassword) {\n        newErrors.confirmPassword = 'كلمات المرور غير متطابقة';\n      }\n    }\n    \n    setErrors(newErrors);\n    return Object.keys(newErrors).length === 0;\n  };\n\n  const handleSubmit = (e: React.FormEvent) => {\n    e.preventDefault();\n    if (validateForm()) {\n      // Simulate successful login/registration\n      localStorage.setItem('user', JSON.stringify({ email: formData.email, name: formData.fullName }));\n      setLocation('/onboarding');\n    }\n  };\n\n  return (\n    <div className=\"min-h-screen w-full flex items-center justify-center relative overflow-hidden bg-gradient-to-br from-blue-50 via-white to-teal-50\">\n      {/* Animated Background Orbs */}\n      <div className=\"absolute top-0 left-0 w-96 h-96 bg-gradient-to-br from-blue-200 to-transparent rounded-full blur-3xl opacity-20 animate-pulse\" style={{ animation: 'drift 20s infinite' }} />\n      <div className=\"absolute bottom-0 right-0 w-96 h-96 bg-gradient-to-tl from-teal-200 to-transparent rounded-full blur-3xl opacity-20 animate-pulse\" style={{ animationDelay: '5s' }} />\n      <div className=\"absolute top-1/2 left-1/2 w-96 h-96 bg-gradient-to-br from-purple-200 to-transparent rounded-full blur-3xl opacity-10 animate-pulse\" style={{ animationDelay: '10s' }} />\n\n      <style>{`\n        @keyframes drift {\n          0%, 100% { transform: translate(0, 0); }\n          50% { transform: translate(30px, -30px); }\n        }\n      `}</style>\n\n      <div className=\"relative z-10 w-full max-w-md px-4\">\n        {/* Logo/Brand */}\n        <div className=\"text-center mb-8\">\n          <div className=\"inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-600 to-teal-500 shadow-lg mb-4\">\n            <span className=\"text-white text-2xl font-bold\">TZ</span>\n          </div>\n          <h1 className=\"text-3xl font-bold text-gray-900 mb-2\">TagerDZ</h1>\n          <p className=\"text-gray-600\">منصة التجارة الإلكترونية الذكية</p>\n        </div>\n\n        {/* Auth Card */}\n        <Card className=\"backdrop-blur-xl bg-white/80 border border-white/20 shadow-2xl\">\n          <div className=\"p-8\">\n            {/* Tabs */}\n            <div className=\"flex gap-4 mb-8\">\n              <button\n                onClick={() => setIsLogin(true)}\n                className={`flex-1 py-3 px-4 rounded-lg font-semibold transition-all duration-200 ${\n                  isLogin\n                    ? 'bg-gradient-to-r from-blue-600 to-teal-500 text-white shadow-lg'\n                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'\n                }`}\n              >\n                دخول\n              </button>\n              <button\n                onClick={() => setIsLogin(false)}\n                className={`flex-1 py-3 px-4 rounded-lg font-semibold transition-all duration-200 ${\n                  !isLogin\n                    ? 'bg-gradient-to-r from-blue-600 to-teal-500 text-white shadow-lg'\n                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'\n                }`}\n              >\n                إنشاء حساب\n              </button>\n            </div>\n\n            {/* Form */}\n            <form onSubmit={handleSubmit} className=\"space-y-5\">\n              {!isLogin && (\n                <div>\n                  <Label htmlFor=\"fullName\" className=\"text-gray-700 font-semibold mb-2 block\">\n                    الاسم الكامل\n                  </Label>\n                  <Input\n                    id=\"fullName\"\n                    name=\"fullName\"\n                    type=\"text\"\n                    placeholder=\"أحمد محمد\"\n                    value={formData.fullName}\n                    onChange={handleInputChange}\n                    className={`h-12 rounded-lg border-2 transition-colors ${\n                      errors.fullName ? 'border-red-500' : 'border-gray-200 focus:border-blue-500'\n                    }`}\n                  />\n                  {errors.fullName && <p className=\"text-red-500 text-sm mt-1\">{errors.fullName}</p>}\n                </div>\n              )}\n\n              <div>\n                <Label htmlFor=\"email\" className=\"text-gray-700 font-semibold mb-2 block\">\n                  البريد الإلكتروني\n                </Label>\n                <div className=\"relative\">\n                  <Mail className=\"absolute right-3 top-3.5 w-5 h-5 text-gray-400\" />\n                  <Input\n                    id=\"email\"\n                    name=\"email\"\n                    type=\"email\"\n                    placeholder=\"you@example.com\"\n                    value={formData.email}\n                    onChange={handleInputChange}\n                    className={`h-12 pr-10 rounded-lg border-2 transition-colors ${\n                      errors.email ? 'border-red-500' : 'border-gray-200 focus:border-blue-500'\n                    }`}\n                  />\n                </div>\n                {errors.email && <p className=\"text-red-500 text-sm mt-1\">{errors.email}</p>}\n              </div>\n\n              <div>\n                <Label htmlFor=\"password\" className=\"text-gray-700 font-semibold mb-2 block\">\n                  كلمة المرور\n                </Label>\n                <div className=\"relative\">\n                  <Lock className=\"absolute right-3 top-3.5 w-5 h-5 text-gray-400\" />\n                  <input\n                    id=\"password\"\n                    name=\"password\"\n                    type={showPassword ? 'text' : 'password'}\n                    placeholder=\"••••••••\"\n                    value={formData.password}\n                    onChange={handleInputChange}\n                    className={`w-full h-12 pr-10 pl-10 rounded-lg border-2 transition-colors font-medium ${\n                      errors.password ? 'border-red-500' : 'border-gray-200 focus:border-blue-500'\n                    }`}\n                  />\n                  <button\n                    type=\"button\"\n                    onClick={() => setShowPassword(!showPassword)}\n                    className=\"absolute left-3 top-3.5 text-gray-400 hover:text-gray-600\"\n                  >\n                    {showPassword ? <EyeOff className=\"w-5 h-5\" /> : <Eye className=\"w-5 h-5\" />}\n                  </button>\n                </div>\n                {errors.password && <p className=\"text-red-500 text-sm mt-1\">{errors.password}</p>}\n              </div>\n\n              {!isLogin && (\n                <div>\n                  <Label htmlFor=\"confirmPassword\" className=\"text-gray-700 font-semibold mb-2 block\">\n                    تأكيد كلمة المرور\n                  </Label>\n                  <div className=\"relative\">\n                    <Lock className=\"absolute right-3 top-3.5 w-5 h-5 text-gray-400\" />\n                    <input\n                      id=\"confirmPassword\"\n                      name=\"confirmPassword\"\n                      type={showPassword ? 'text' : 'password'}\n                      placeholder=\"••••••••\"\n                      value={formData.confirmPassword}\n                      onChange={handleInputChange}\n                      className={`w-full h-12 pr-10 pl-10 rounded-lg border-2 transition-colors font-medium ${\n                        errors.confirmPassword ? 'border-red-500' : 'border-gray-200 focus:border-blue-500'\n                      }`}\n                    />\n                  </div>\n                  {errors.confirmPassword && <p className=\"text-red-500 text-sm mt-1\">{errors.confirmPassword}</p>}\n                </div>\n              )}\n\n              {isLogin && (\n                <div className=\"flex justify-end\">\n                  <button\n                    type=\"button\"\n                    onClick={() => setLocation('/forgot-password')}\n                    className=\"text-blue-600 hover:text-blue-700 font-semibold text-sm\"\n                  >\n                    نسيت كلمة المرور؟\n                  </button>\n                </div>\n              )}\n\n              <Button\n                type=\"submit\"\n                className=\"w-full h-12 bg-gradient-to-r from-blue-600 to-teal-500 text-white font-bold rounded-lg hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-2\"\n              >\n                {isLogin ? 'دخول' : 'إنشاء حساب'}\n                <ArrowRight className=\"w-5 h-5\" />\n              </Button>\n            </form>\n          </div>\n        </Card>\n\n        {/* Footer */}\n        <p className=\"text-center text-gray-600 mt-6 text-sm\">\n          بالمتابعة، أنت توافق على{' '}\n          <button className=\"text-blue-600 hover:underline font-semibold\">شروط الخدمة</button>\n          {' '}و{' '}\n          <button className=\"text-blue-600 hover:underline font-semibold\">سياسة الخصوصية</button>\n        </p>\n      </div>\n    </div>\n  );\n}\n
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Card } from '@/components/ui/card';
+import { useLocation } from 'wouter';
+import { Mail, Lock, Eye, EyeOff } from 'lucide-react';
+
+export default function Auth() {
+  const [, setLocation] = useLocation();
+  const [showPassword, setShowPassword] = useState(false);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [isLogin, setIsLogin] = useState(true);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (email && password) {
+      localStorage.setItem('user', JSON.stringify({ email, name: email.split('@')[0] }));
+      setLocation('/onboarding');
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-teal-50 flex items-center justify-center p-4">
+      <Card className="w-full max-w-md backdrop-blur-xl bg-white/80 border border-white/20 shadow-2xl p-8">
+        <div className="text-center mb-8">
+          <div className="w-16 h-16 rounded-lg bg-gradient-to-br from-blue-600 to-teal-500 flex items-center justify-center mx-auto mb-4">
+            <span className="text-white font-bold text-2xl">TZ</span>
+          </div>
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">TagerDZ</h1>
+          <p className="text-gray-600">منصة التجارة الإلكترونية الذكية</p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="text-sm font-semibold text-gray-700 mb-2 block">البريد الإلكتروني</label>
+            <div className="relative">
+              <Mail className="absolute right-3 top-3 w-5 h-5 text-gray-400" />
+              <Input
+                type="email"
+                placeholder="your@email.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="pr-10 h-10 rounded-lg border-2 border-gray-200 focus:border-blue-500"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="text-sm font-semibold text-gray-700 mb-2 block">كلمة المرور</label>
+            <div className="relative">
+              <Lock className="absolute right-3 top-3 w-5 h-5 text-gray-400" />
+              <input
+                type={showPassword ? 'text' : 'password'}
+                placeholder="••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full pr-10 pl-10 h-10 rounded-lg border-2 border-gray-200 focus:border-blue-500 focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute left-3 top-3 text-gray-400 hover:text-gray-600"
+              >
+                {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+              </button>
+            </div>
+          </div>
+
+          <Button
+            type="submit"
+            className="w-full h-10 bg-gradient-to-r from-blue-600 to-teal-500 text-white font-bold rounded-lg hover:shadow-lg transition-all"
+          >
+            {isLogin ? 'دخول' : 'تسجيل'}
+          </Button>
+        </form>
+
+        <div className="mt-6 text-center">
+          <p className="text-gray-600 text-sm">
+            {isLogin ? 'ليس لديك حساب؟' : 'لديك حساب بالفعل؟'}
+            <button
+              onClick={() => setIsLogin(!isLogin)}
+              className="text-blue-600 font-semibold hover:text-blue-700 mr-2"
+            >
+              {isLogin ? 'تسجيل جديد' : 'دخول'}
+            </button>
+          </p>
+        </div>
+
+        <button
+          onClick={() => setLocation('/forgot-password')}
+          className="w-full mt-4 text-center text-blue-600 text-sm font-semibold hover:text-blue-700"
+        >
+          هل نسيت كلمة المرور؟
+        </button>
+      </Card>
+    </div>
+  );
+}
