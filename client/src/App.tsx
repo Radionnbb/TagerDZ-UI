@@ -18,6 +18,7 @@ import LinkAccount from "./pages/LinkAccount";
 import Subscriptions from "./pages/Subscriptions";
 import Checkout from "./pages/Checkout";
 import ManualPayment from "./pages/ManualPayment";
+import SatimPayment from "./pages/SatimPayment";
 
 function Router() {
   return (
@@ -36,6 +37,7 @@ function Router() {
       <Route path={"/subscriptions"} component={Subscriptions} />
       <Route path={"/checkout"} component={Checkout} />
       <Route path={"/manual-payment"} component={ManualPayment} />
+      <Route path={"/satim-payment"} component={SatimPayment} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />

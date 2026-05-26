@@ -15,7 +15,7 @@ export default function Checkout() {
     if (method === 'manual') {
       setTimeout(() => setLocation('/manual-payment'), 300);
     } else if (method === 'satim') {
-      alert('سيتم تفعيل بوابة SATIM قريباً');
+      setTimeout(() => setLocation('/satim-payment'), 300);
     }
   };
 
