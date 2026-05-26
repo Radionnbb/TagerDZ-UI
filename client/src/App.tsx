@@ -17,6 +17,7 @@ import DeliverySetup from "./pages/DeliverySetup";
 import LinkAccount from "./pages/LinkAccount";
 import Subscriptions from "./pages/Subscriptions";
 import Checkout from "./pages/Checkout";
+import ManualPayment from "./pages/ManualPayment";
 
 function Router() {
   return (
@@ -34,6 +35,7 @@ function Router() {
       <Route path={"/link-account"} component={LinkAccount} />
       <Route path={"/subscriptions"} component={Subscriptions} />
       <Route path={"/checkout"} component={Checkout} />
+      <Route path={"/manual-payment"} component={ManualPayment} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
