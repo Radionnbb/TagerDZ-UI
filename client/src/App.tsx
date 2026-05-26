@@ -6,16 +6,17 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
 import Auth from "./pages/Auth";
+import ForgotPassword from "./pages/ForgotPassword";
 import Onboarding from "./pages/Onboarding";
 import Dashboard from "./pages/Dashboard";
 import Orders from "./pages/Orders";
 import Products from "./pages/Products";
 import Conversations from "./pages/Conversations";
 import Profile from "./pages/Profile";
-import Payment from "./pages/Payment";
 import DeliverySetup from "./pages/DeliverySetup";
 import LinkAccount from "./pages/LinkAccount";
-import ForgotPassword from "./pages/ForgotPassword";
+import Subscriptions from "./pages/Subscriptions";
+import Checkout from "./pages/Checkout";
 
 function Router() {
   return (
@@ -29,9 +30,10 @@ function Router() {
       <Route path={"/products"} component={Products} />
       <Route path={"/conversations"} component={Conversations} />
       <Route path={"/profile"} component={Profile} />
-      <Route path={"/payment"} component={Payment} />
       <Route path={"/delivery-setup"} component={DeliverySetup} />
       <Route path={"/link-account"} component={LinkAccount} />
+      <Route path={"/subscriptions"} component={Subscriptions} />
+      <Route path={"/checkout"} component={Checkout} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
@@ -39,18 +41,10 @@ function Router() {
   );
 }
 
-// NOTE: About Theme
-// - First choose a default theme according to your design style (dark or light bg), than change color palette in index.css
-//   to keep consistent foreground/background color across components
-// - If you want to make theme switchable, pass `switchable` ThemeProvider and use `useTheme` hook
-
 function App() {
   return (
     <ErrorBoundary>
-      <ThemeProvider
-        defaultTheme="light"
-        // switchable
-      >
+      <ThemeProvider defaultTheme="light">
         <TooltipProvider>
           <Toaster />
           <Router />

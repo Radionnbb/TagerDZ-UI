@@ -1,153 +1,187 @@
 import { useState } from 'react';
-import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import { ShoppingBag, TrendingUp, Users, DollarSign, Menu, X, LogOut } from 'lucide-react';
+import { Card } from '@/components/ui/card';
 import { useLocation } from 'wouter';
+import { Menu, LogOut, TrendingUp, Users, ShoppingCart, DollarSign, MessageSquare, Instagram, MessageCircle, Smartphone, Plus, BarChart3, Clock } from 'lucide-react';
 import Sidebar from '@/components/Sidebar';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar } from 'recharts';
 
 const chartData = [
-  { name: 'يناير', sales: 4000, orders: 2400 },
-  { name: 'فبراير', sales: 3000, orders: 1398 },
-  { name: 'مارس', sales: 2000, orders: 9800 },
-  { name: 'أبريل', sales: 2780, orders: 3908 },
-  { name: 'مايو', sales: 1890, orders: 4800 },
-  { name: 'يونيو', sales: 2390, orders: 3800 },
+  { time: '00:00', orders: 0, revenue: 0 },
+  { time: '06:00', orders: 2, revenue: 5000 },
+  { time: '12:00', orders: 5, revenue: 15000 },
+  { time: '18:00', orders: 3, revenue: 10000 },
 ];
 
-const stats = [
-  { title: 'إجمالي المبيعات', value: '$12,450', icon: DollarSign, color: 'from-blue-600 to-blue-400' },
-  { title: 'الطلبات', value: '248', icon: ShoppingBag, color: 'from-teal-600 to-teal-400' },
-  { title: 'المتابعون', value: '1,234', icon: Users, color: 'from-purple-600 to-purple-400' },
-  { title: 'معدل النمو', value: '+23%', icon: TrendingUp, color: 'from-green-600 to-green-400' },
+const channelData = [
+  { name: 'Instagram', followers: 0, percentage: '0%' },
+  { name: 'Messenger', followers: 0, percentage: '0%' },
+  { name: 'WhatsApp', followers: 0, percentage: '0%' },
 ];
 
 export default function Dashboard() {
   const [, setLocation] = useLocation();
-  const [sidebarOpen, setSidebarOpen] = useState(true);
-  const user = JSON.parse(localStorage.getItem('user') || '{}');
-
-  const handleLogout = () => {
-    localStorage.removeItem('user');
-    localStorage.removeItem('onboarding');
-    setLocation('/auth');
-  };
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
-    <div className="flex h-screen bg-gradient-to-br from-blue-50 via-white to-teal-50 overflow-hidden">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-teal-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 flex">
       <Sidebar isOpen={sidebarOpen} setIsOpen={setSidebarOpen} />
 
-      <div className="flex-1 flex flex-col overflow-hidden">
-        <div className="bg-white/80 backdrop-blur-xl border-b border-gray-200 px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <button
-              onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="lg:hidden p-2 hover:bg-gray-100 rounded-lg transition-colors"
-            >
-              {sidebarOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
-            <h1 className="text-2xl font-bold text-gray-900">لوحة التحكم</h1>
-          </div>
-          <div className="flex items-center gap-4">
-            <div className="text-right">
-              <p className="text-sm font-semibold text-gray-900">{user.name || 'المستخدم'}</p>
-              <p className="text-xs text-gray-500">{user.email}</p>
+      <div className="flex-1 overflow-auto">
+        {/* Header */}
+        <div className="sticky top-0 z-40 bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl border-b border-gray-200 dark:border-gray-700 p-4">
+          <div className="flex items-center justify-between max-w-7xl mx-auto">
+            <div className="flex items-center gap-4">
+              <button
+                onClick={() => setSidebarOpen(!sidebarOpen)}
+                className="lg:hidden p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg"
+              >
+                <Menu className="w-6 h-6" />
+              </button>
+              <h1 className="text-2xl font-bold text-gray-900 dark:text-white">لوحة التحكم</h1>
             </div>
             <button
-              onClick={handleLogout}
-              className="p-2 hover:bg-red-100 text-red-600 rounded-lg transition-colors"
-              title="تسجيل الخروج"
+              onClick={() => setLocation('/')}
+              className="flex items-center gap-2 px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-all"
             >
               <LogOut className="w-5 h-5" />
+              <span>تسجيل الخروج</span>
             </button>
           </div>
         </div>
 
-        <div className="flex-1 overflow-auto">
-          <div className="p-6 space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {stats.map((stat, index) => {
-                const Icon = stat.icon;
-                return (
-                  <Card key={index} className="backdrop-blur-xl bg-white/80 border border-white/20 shadow-lg hover:shadow-xl transition-shadow p-6">
-                    <div className="flex items-start justify-between">
-                      <div>
-                        <p className="text-gray-600 text-sm font-medium mb-2">{stat.title}</p>
-                        <p className="text-3xl font-bold text-gray-900">{stat.value}</p>
-                      </div>
-                      <div className={`w-12 h-12 rounded-lg bg-gradient-to-br ${stat.color} flex items-center justify-center`}>
-                        <Icon className="w-6 h-6 text-white" />
-                      </div>
+        <div className="p-4 md:p-8 max-w-7xl mx-auto">
+          {/* Stats Cards */}
+          <div className="grid md:grid-cols-4 gap-4 mb-8">
+            {[
+              { label: 'إجمالي الطلبات', value: '20', icon: ShoppingCart, color: 'from-blue-600 to-blue-400' },
+              { label: 'نسبة الأداء', value: '0%', icon: TrendingUp, color: 'from-purple-600 to-purple-400' },
+              { label: 'المبيعات', value: '0 دج', icon: DollarSign, color: 'from-green-600 to-green-400' },
+              { label: 'الرصيد', value: '0.00 دج', icon: Users, color: 'from-orange-600 to-orange-400' },
+            ].map((stat, idx) => {
+              const Icon = stat.icon;
+              return (
+                <Card key={idx} className="backdrop-blur-xl bg-white/80 dark:bg-gray-800/80 border-white/20 p-6">
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <p className="text-gray-600 dark:text-gray-400 text-sm font-medium">{stat.label}</p>
+                      <p className="text-3xl font-bold text-gray-900 dark:text-white mt-2">{stat.value}</p>
                     </div>
-                  </Card>
-                );
-              })}
-            </div>
+                    <div className={`w-12 h-12 rounded-lg bg-gradient-to-br ${stat.color} flex items-center justify-center`}>
+                      <Icon className="w-6 h-6 text-white" />
+                    </div>
+                  </div>
+                </Card>
+              );
+            })}
+          </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <Card className="backdrop-blur-xl bg-white/80 border border-white/20 shadow-lg p-6">
-                <h3 className="text-lg font-bold text-gray-900 mb-4">المبيعات الشهرية</h3>
-                <ResponsiveContainer width="100%" height={300}>
-                  <LineChart data={chartData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-                    <XAxis dataKey="name" stroke="#6b7280" />
-                    <YAxis stroke="#6b7280" />
-                    <Tooltip contentStyle={{ backgroundColor: 'rgba(255, 255, 255, 0.95)', border: '1px solid #e5e7eb', borderRadius: '8px' }} />
-                    <Line type="monotone" dataKey="sales" stroke="#004e92" strokeWidth={2} dot={{ fill: '#004e92', r: 4 }} />
-                  </LineChart>
-                </ResponsiveContainer>
-              </Card>
+          <div className="grid lg:grid-cols-3 gap-8 mb-8">
+            {/* Linked Accounts */}
+            <Card className="backdrop-blur-xl bg-white/80 dark:bg-gray-800/80 border-white/20 p-6 lg:col-span-1">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-lg font-bold text-gray-900 dark:text-white">الحسابات المرتبطة</h3>
+                <Button
+                  onClick={() => setLocation('/link-account')}
+                  className="bg-blue-600 text-white hover:bg-blue-700 p-2 rounded-lg"
+                >
+                  <Plus className="w-4 h-4" />
+                </Button>
+              </div>
+              <div className="space-y-3">
+                <div className="flex items-center gap-3 p-3 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
+                  <div className="w-8 h-8 rounded-full bg-green-500 flex items-center justify-center text-white text-xs font-bold">✓</div>
+                  <div className="flex-1">
+                    <p className="font-semibold text-gray-900 dark:text-white text-sm">حساب واحد مرتبط</p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">ربط حسابات جديدة</p>
+                  </div>
+                </div>
+              </div>
+            </Card>
 
-              <Card className="backdrop-blur-xl bg-white/80 border border-white/20 shadow-lg p-6">
-                <h3 className="text-lg font-bold text-gray-900 mb-4">الطلبات الشهرية</h3>
-                <ResponsiveContainer width="100%" height={300}>
-                  <BarChart data={chartData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-                    <XAxis dataKey="name" stroke="#6b7280" />
-                    <YAxis stroke="#6b7280" />
-                    <Tooltip contentStyle={{ backgroundColor: 'rgba(255, 255, 255, 0.95)', border: '1px solid #e5e7eb', borderRadius: '8px' }} />
-                    <Bar dataKey="orders" fill="#00cba9" radius={[8, 8, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </Card>
-            </div>
+            {/* Chart */}
+            <Card className="backdrop-blur-xl bg-white/80 dark:bg-gray-800/80 border-white/20 p-6 lg:col-span-2">
+              <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4">الطلبات والإيرادات</h3>
+              <ResponsiveContainer width="100%" height={300}>
+                <LineChart data={chartData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                  <XAxis dataKey="time" stroke="#9ca3af" />
+                  <YAxis stroke="#9ca3af" />
+                  <Tooltip />
+                  <Line type="monotone" dataKey="orders" stroke="#3b82f6" strokeWidth={2} />
+                </LineChart>
+              </ResponsiveContainer>
+            </Card>
+          </div>
 
-            <Card className="backdrop-blur-xl bg-white/80 border border-white/20 shadow-lg p-6">
-              <h3 className="text-lg font-bold text-gray-900 mb-4">آخر الطلبات</h3>
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-gray-200">
-                      <th className="text-right py-3 px-4 font-semibold text-gray-700">رقم الطلب</th>
-                      <th className="text-right py-3 px-4 font-semibold text-gray-700">العميل</th>
-                      <th className="text-right py-3 px-4 font-semibold text-gray-700">المبلغ</th>
-                      <th className="text-right py-3 px-4 font-semibold text-gray-700">الحالة</th>
-                      <th className="text-right py-3 px-4 font-semibold text-gray-700">التاريخ</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {[
-                      { id: '#ORD001', customer: 'أحمد محمد', amount: '$450', status: 'مكتمل', date: '2024-05-25' },
-                      { id: '#ORD002', customer: 'فاطمة علي', amount: '$320', status: 'قيد الشحن', date: '2024-05-24' },
-                      { id: '#ORD003', customer: 'محمود حسن', amount: '$580', status: 'قيد المعالجة', date: '2024-05-23' },
-                    ].map((order, index) => (
-                      <tr key={index} className="border-b border-gray-100 hover:bg-gray-50 transition-colors">
-                        <td className="py-3 px-4 text-gray-900 font-semibold">{order.id}</td>
-                        <td className="py-3 px-4 text-gray-600">{order.customer}</td>
-                        <td className="py-3 px-4 text-gray-900 font-semibold">{order.amount}</td>
-                        <td className="py-3 px-4">
-                          <span className={`inline-block px-3 py-1 rounded-full text-xs font-semibold ${order.status === 'مكتمل' ? 'bg-green-100 text-green-700' : order.status === 'قيد الشحن' ? 'bg-blue-100 text-blue-700' : 'bg-yellow-100 text-yellow-700'}`}>
-                            {order.status}
-                          </span>
-                        </td>
-                        <td className="py-3 px-4 text-gray-600">{order.date}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+          <div className="grid lg:grid-cols-2 gap-8">
+            {/* Working Hours */}
+            <Card className="backdrop-blur-xl bg-white/80 dark:bg-gray-800/80 border-white/20 p-6">
+              <div className="flex items-center gap-2 mb-4">
+                <Clock className="w-5 h-5 text-blue-600" />
+                <h3 className="text-lg font-bold text-gray-900 dark:text-white">ساعات الدوام</h3>
+              </div>
+              <div className="space-y-3">
+                <div className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
+                  <span className="text-gray-700 dark:text-gray-300 font-medium">الفترة الأولى</span>
+                  <span className="text-gray-600 dark:text-gray-400 text-sm">00:00 - 01:00</span>
+                </div>
+                <div className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
+                  <span className="text-gray-700 dark:text-gray-300 font-medium">فترة الراحة</span>
+                  <span className="text-gray-600 dark:text-gray-400 text-sm">0 ساعة</span>
+                </div>
+              </div>
+            </Card>
+
+            {/* Channel Performance */}
+            <Card className="backdrop-blur-xl bg-white/80 dark:bg-gray-800/80 border-white/20 p-6">
+              <div className="flex items-center gap-2 mb-4">
+                <BarChart3 className="w-5 h-5 text-blue-600" />
+                <h3 className="text-lg font-bold text-gray-900 dark:text-white">الأداء حسب القناة</h3>
+              </div>
+              <div className="space-y-3">
+                {[
+                  { name: 'Instagram', icon: Instagram, color: 'bg-pink-500' },
+                  { name: 'Messenger', icon: MessageCircle, color: 'bg-blue-500' },
+                  { name: 'WhatsApp', icon: Smartphone, color: 'bg-green-500' },
+                ].map((channel, idx) => {
+                  const Icon = channel.icon;
+                  return (
+                    <div key={idx} className="flex items-center gap-3 p-3 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
+                      <div className={`w-8 h-8 rounded-full ${channel.color} flex items-center justify-center`}>
+                        <Icon className="w-4 h-4 text-white" />
+                      </div>
+                      <div className="flex-1">
+                        <p className="font-semibold text-gray-900 dark:text-white text-sm">{channel.name}</p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400">0 متابع</p>
+                      </div>
+                      <span className="text-gray-600 dark:text-gray-400 text-sm font-medium">0%</span>
+                    </div>
+                  );
+                })}
               </div>
             </Card>
           </div>
+
+          {/* Orders Distribution */}
+          <Card className="backdrop-blur-xl bg-white/80 dark:bg-gray-800/80 border-white/20 p-6 mt-8">
+            <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4">توزيع حالات الطلبات</h3>
+            <div className="grid md:grid-cols-4 gap-4">
+              {[
+                { label: 'قيد المعالجة', value: 0, color: 'bg-yellow-500' },
+                { label: 'مؤكدة', value: 0, color: 'bg-green-500' },
+                { label: 'ملغاة', value: 0, color: 'bg-red-500' },
+                { label: 'مكتملة', value: 0, color: 'bg-blue-500' },
+              ].map((status, idx) => (
+                <div key={idx} className="p-4 bg-gray-50 dark:bg-gray-700/50 rounded-lg text-center">
+                  <div className={`w-12 h-12 rounded-full ${status.color} mx-auto mb-2 flex items-center justify-center text-white font-bold`}>
+                    {status.value}
+                  </div>
+                  <p className="text-gray-700 dark:text-gray-300 font-medium text-sm">{status.label}</p>
+                </div>
+              ))}
+            </div>
+          </Card>
         </div>
       </div>
     </div>
