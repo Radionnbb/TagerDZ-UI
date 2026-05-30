@@ -11,9 +11,9 @@
 - [x] Add unit tests for tRPC procedures (Social Media & Merchant Settings)
 
 ## Frontend Pages & Components
-- [ ] Create Settings Dashboard page
-- [ ] Create Social Media Integration page
-- [ ] Create Merchant Settings page
+- [x] Create Settings Dashboard page
+- [x] Create Social Media Integration page
+- [x] Create Merchant Settings page
 - [ ] Create OAuth callback handler for social media platforms
 - [ ] Build Settings navigation in main layout
 
