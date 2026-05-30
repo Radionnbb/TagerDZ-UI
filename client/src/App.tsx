@@ -19,8 +19,8 @@ import Subscriptions from "./pages/Subscriptions";
 import Checkout from "./pages/Checkout";
 import ManualPayment from "./pages/ManualPayment";
 import SatimPayment from "./pages/SatimPayment";
-
 function Router() {
+  // make sure to consider if you need authentication for certain routes
   return (
     <Switch>
       <Route path={"/"} component={Home} />
