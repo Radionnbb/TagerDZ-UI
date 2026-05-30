@@ -18,12 +18,12 @@
 - [ ] Build Settings navigation in main layout
 
 ## Social Media Integration
-- [ ] Implement Facebook OAuth flow
-- [ ] Implement Instagram OAuth flow
-- [ ] Implement TikTok OAuth flow
-- [ ] Implement Telegram OAuth flow
-- [ ] Implement WhatsApp OAuth flow
-- [ ] Add token refresh mechanism
+- [x] Implement Facebook OAuth flow
+- [x] Implement Instagram OAuth flow
+- [x] Implement TikTok OAuth flow
+- [x] Implement Telegram OAuth flow
+- [x] Implement WhatsApp OAuth flow
+- [x] Add token refresh mechanism
 
 ## Payment & Delivery Integration
 - [ ] Integrate SATIM payment gateway
