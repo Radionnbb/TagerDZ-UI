@@ -3,23 +3,54 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { AlertCircle, CheckCircle, Trash2, RefreshCw } from 'lucide-react';
+import { AlertCircle, CheckCircle, Trash2, RefreshCw, ExternalLink, Loader2 } from 'lucide-react';
 import { trpc } from '@/lib/trpc';
 import { useAuth } from '@/_core/hooks/useAuth';
 import { toast } from 'sonner';
 
 const PLATFORMS = [
-  { id: 'facebook', name: 'Facebook', icon: '📘', color: 'bg-blue-600' },
-  { id: 'instagram', name: 'Instagram', icon: '📷', color: 'bg-pink-600' },
-  { id: 'tiktok', name: 'TikTok', icon: '🎵', color: 'bg-black' },
-  { id: 'telegram', name: 'Telegram', icon: '✈️', color: 'bg-blue-500' },
-  { id: 'whatsapp', name: 'WhatsApp', icon: '💬', color: 'bg-green-600' },
+  { 
+    id: 'facebook', 
+    name: 'Facebook', 
+    icon: '📘', 
+    color: 'bg-blue-600',
+    scopes: ['pages_messaging', 'pages_show_list', 'pages_manage_metadata']
+  },
+  { 
+    id: 'instagram', 
+    name: 'Instagram', 
+    icon: '📷', 
+    color: 'bg-pink-600',
+    scopes: ['instagram_basic', 'instagram_manage_messages']
+  },
+  { 
+    id: 'tiktok', 
+    name: 'TikTok', 
+    icon: '🎵', 
+    color: 'bg-black',
+    scopes: ['user.info.basic', 'video.list']
+  },
+  { 
+    id: 'telegram', 
+    name: 'Telegram', 
+    icon: '✈️', 
+    color: 'bg-blue-500',
+    scopes: ['bot_token']
+  },
+  { 
+    id: 'whatsapp', 
+    name: 'WhatsApp', 
+    icon: '💬', 
+    color: 'bg-green-600',
+    scopes: ['whatsapp_business_messaging']
+  },
 ];
 
 export default function SocialMediaIntegration() {
   const { user } = useAuth();
   const [selectedPlatform, setSelectedPlatform] = useState<string | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isOAuthLoading, setIsOAuthLoading] = useState(false);
   const [formData, setFormData] = useState({
     pageId: '',
     pageName: '',
@@ -66,6 +97,14 @@ export default function SocialMediaIntegration() {
     },
   });
 
+  // OAuth Queries
+  const facebookAuthUrlQuery = trpc.oauth.getFacebookAuthUrl.useQuery(
+    { pageId: formData.pageId || undefined },
+    { enabled: false }
+  );
+
+  const tikTokAuthUrlQuery = trpc.oauth.getTikTokAuthUrl.useQuery(undefined, { enabled: false });
+
   if (!user) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -73,6 +112,38 @@ export default function SocialMediaIntegration() {
       </div>
     );
   }
+
+  const handleOAuthConnect = async (platformId: string) => {
+    setIsOAuthLoading(true);
+    try {
+      let authUrl: string | null = null;
+
+      if (platformId === 'facebook') {
+        const result = await facebookAuthUrlQuery.refetch();
+        authUrl = result.data?.authUrl || null;
+      } else if (platformId === 'tiktok') {
+        const result = await tikTokAuthUrlQuery.refetch();
+        authUrl = result.data?.authUrl || null;
+      }
+
+      if (!authUrl) {
+        toast.error('فشل في الحصول على رابط المصادقة');
+        return;
+      }
+
+      // Perform actual external redirect to OAuth provider
+      window.location.href = authUrl;
+    } catch (error: any) {
+      toast.error(`خطأ في المصادقة: ${error.message}`);
+      setIsOAuthLoading(false);
+    }
+  };
+
+  const handleManualConnect = (platformId: string) => {
+    setSelectedPlatform(platformId);
+    setFormData({ pageId: '', pageName: '', accessToken: '', refreshToken: '', scope: '' });
+    setIsDialogOpen(true);
+  };
 
   const handleSaveToken = async () => {
     if (!selectedPlatform || !formData.accessToken) {
@@ -120,14 +191,31 @@ export default function SocialMediaIntegration() {
     }, {} as Record<string, any>) || {};
   };
 
+  const getPlatformInfo = (platformId: string) => {
+    return PLATFORMS.find(p => p.id === platformId);
+  };
+
   return (
     <div className="min-h-screen bg-gray-50 py-8">
       <div className="max-w-6xl mx-auto px-4">
         {/* Header */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">تكاملات وسائط التواصل</h1>
-          <p className="text-gray-600">ربط حساباتك على وسائط التواصل الاجتماعي</p>
+          <p className="text-gray-600">ربط حساباتك على وسائط التواصل الاجتماعي باستخدام OAuth أو إدخال التوكن يدويًا</p>
         </div>
+
+        {/* Info Banner */}
+        <Card className="mb-6 border-blue-200 bg-blue-50">
+          <CardContent className="p-4 flex items-start gap-3">
+            <AlertCircle className="w-5 h-5 text-blue-600 mt-0.5 shrink-0" />
+            <div>
+              <p className="font-medium text-blue-900">المصادقة الآمنة</p>
+              <p className="text-sm text-blue-800 mt-1">
+                استخدم زر "ربط عبر OAuth" للمصادقة الآمنة المباشرة مع المنصات، أو أدخل التوكن يدويًا إذا كان لديك واحد بالفعل.
+              </p>
+            </div>
+          </CardContent>
+        </Card>
 
         {/* Platforms Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
@@ -137,7 +225,7 @@ export default function SocialMediaIntegration() {
             return (
               <Card
                 key={platform.id}
-                className={`cursor-pointer transition-all ${
+                className={`transition-all ${
                   isConnected ? 'border-green-200 bg-green-50' : 'hover:shadow-md'
                 }`}
               >
@@ -168,25 +256,20 @@ export default function SocialMediaIntegration() {
                         </p>
                       </div>
                       <div className="flex gap-2">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="flex-1"
-                        onClick={() => {
-                          setSelectedPlatform(platform.id);
-                          setFormData({
-                            pageId: isConnected.pageId || '',
-                            pageName: isConnected.pageName || '',
-                            accessToken: isConnected.accessToken,
-                            refreshToken: isConnected.refreshToken || '',
-                            scope: isConnected.scope || '',
-                          });
-                          setIsDialogOpen(true);
-                        }}
-                      >
-                        <RefreshCw className="w-3 h-3 mr-1" />
-                        تحديث
-                      </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="flex-1"
+                          onClick={() => handleOAuthConnect(platform.id)}
+                          disabled={isOAuthLoading}
+                        >
+                          {isOAuthLoading ? (
+                            <Loader2 className="w-3 h-3 mr-1 animate-spin" />
+                          ) : (
+                            <RefreshCw className="w-3 h-3 mr-1" />
+                          )}
+                          تحديث
+                        </Button>
                         <Button
                           size="sm"
                           variant="destructive"
@@ -197,16 +280,32 @@ export default function SocialMediaIntegration() {
                       </div>
                     </div>
                   ) : (
-                    <Button
-                      className="w-full"
-                      onClick={() => {
-                        setSelectedPlatform(platform.id);
-                        setFormData({ pageId: '', pageName: '', accessToken: '', refreshToken: '', scope: '' });
-                        setIsDialogOpen(true);
-                      }}
-                    >
-                      الربط الآن
-                    </Button>
+                    <div className="space-y-2">
+                      <Button
+                        className="w-full"
+                        onClick={() => handleOAuthConnect(platform.id)}
+                        disabled={isOAuthLoading}
+                      >
+                        {isOAuthLoading ? (
+                          <>
+                            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                            جاري المصادقة...
+                          </>
+                        ) : (
+                          <>
+                            <ExternalLink className="w-4 h-4 mr-2" />
+                            ربط عبر OAuth
+                          </>
+                        )}
+                      </Button>
+                      <Button
+                        variant="outline"
+                        className="w-full"
+                        onClick={() => handleManualConnect(platform.id)}
+                      >
+                        إدخال التوكن يدويًا
+                      </Button>
+                    </div>
                   )}
                 </CardContent>
               </Card>
@@ -245,19 +344,14 @@ export default function SocialMediaIntegration() {
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => {
-                          setSelectedPlatform(token.platform);
-                          setFormData({
-                            pageId: token.pageId || '',
-                            pageName: token.pageName || '',
-                            accessToken: token.accessToken,
-                            refreshToken: token.refreshToken || '',
-                            scope: token.scope || '',
-                          });
-                          setIsDialogOpen(true);
-                        }}
+                        onClick={() => handleOAuthConnect(token.platform)}
+                        disabled={isOAuthLoading}
                       >
-                        تحديث
+                        {isOAuthLoading ? (
+                          <Loader2 className="w-3 h-3 animate-spin" />
+                        ) : (
+                          <RefreshCw className="w-3 h-3" />
+                        )}
                       </Button>
                       <Button
                         variant="destructive"
@@ -275,19 +369,31 @@ export default function SocialMediaIntegration() {
         )}
       </div>
 
-      {/* Token Dialog */}
+      {/* Token Dialog - Manual Entry */}
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              {selectedPlatform ? `ربط ${PLATFORMS.find(p => p.id === selectedPlatform)?.name}` : 'ربط حساب'}
+              {selectedPlatform ? `إدخال توكن ${getPlatformInfo(selectedPlatform)?.name}` : 'إدخال توكن'}
             </DialogTitle>
             <DialogDescription>
-              أدخل بيانات التوكن الخاصة بحسابك
+              أدخل بيانات التوكن الخاصة بحسابك. يمكنك الحصول على التوكن من إعدادات تطبيق المنصة.
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4">
+            {selectedPlatform === 'facebook' && (
+              <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-900">
+                <p className="font-medium mb-1">للحصول على توكن Facebook:</p>
+                <ol className="list-decimal list-inside space-y-1 text-xs">
+                  <li>اذهب إلى <a href="https://developers.facebook.com" target="_blank" rel="noopener noreferrer" className="underline">developers.facebook.com</a></li>
+                  <li>أنشئ تطبيق جديد أو استخدم تطبيقًا موجودًا</li>
+                  <li>أضف منتج "Messenger" أو "Pages"</li>
+                  <li>احصل على Page Access Token مع الصلاحيات: pages_messaging, pages_show_list, pages_manage_metadata</li>
+                </ol>
+              </div>
+            )}
+
             <div>
               <label className="text-sm font-medium text-gray-700">معرف الصفحة (اختياري)</label>
               <Input
