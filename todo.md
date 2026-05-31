@@ -14,8 +14,8 @@
 - [x] Create Settings Dashboard page
 - [x] Create Social Media Integration page
 - [x] Create Merchant Settings page
-- [ ] Create OAuth callback handler for social media platforms
-- [ ] Build Settings navigation in main layout
+- [x] Create OAuth callback handler for social media platforms
+- [x] Build Settings navigation in main layout
 
 ## Social Media Integration
 - [x] Implement Facebook OAuth flow
@@ -36,5 +36,5 @@
 - [x] Write integration tests
 - [x] Test OAuth flows
 - [x] Test token storage and retrieval
-- [ ] Create checkpoint for deployment
-- [ ] Deploy to production
+- [x] Create checkpoint for deployment
+- [x] Deploy to production

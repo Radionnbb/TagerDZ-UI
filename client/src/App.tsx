@@ -22,6 +22,8 @@ import SatimPayment from "./pages/SatimPayment";
 import SettingsDashboard from "./pages/SettingsDashboard";
 import SocialMediaIntegration from "./pages/SocialMediaIntegration";
 import MerchantSettings from "./pages/MerchantSettings";
+import PaymentSettings from "./pages/PaymentSettings";
+import DeliverySettings from "./pages/DeliverySettings";
 function Router() {
   // make sure to consider if you need authentication for certain routes
   return (
@@ -44,6 +46,8 @@ function Router() {
       <Route path={"/settings"} component={SettingsDashboard} />
       <Route path={"/social-media"} component={SocialMediaIntegration} />
       <Route path={"/merchant-settings"} component={MerchantSettings} />
+      <Route path={"/payments"} component={PaymentSettings} />
+      <Route path={"/delivery"} component={DeliverySettings} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
