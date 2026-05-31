@@ -50,7 +50,6 @@ export default function SocialMediaIntegration() {
   const { user } = useAuth();
   const [selectedPlatform, setSelectedPlatform] = useState<string | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [isOAuthLoading, setIsOAuthLoading] = useState(false);
   const [formData, setFormData] = useState({
     pageId: '',
     pageName: '',
@@ -113,29 +112,35 @@ export default function SocialMediaIntegration() {
     );
   }
 
-  const handleOAuthConnect = async (platformId: string) => {
-    setIsOAuthLoading(true);
-    try {
-      let authUrl: string | null = null;
-
-      if (platformId === 'facebook') {
-        const result = await facebookAuthUrlQuery.refetch();
-        authUrl = result.data?.authUrl || null;
-      } else if (platformId === 'tiktok') {
-        const result = await tikTokAuthUrlQuery.refetch();
-        authUrl = result.data?.authUrl || null;
-      }
-
-      if (!authUrl) {
-        toast.error('فشل في الحصول على رابط المصادقة');
-        return;
-      }
-
-      // Perform actual external redirect to OAuth provider
-      window.location.href = authUrl;
-    } catch (error: any) {
-      toast.error(`خطأ في المصادقة: ${error.message}`);
-      setIsOAuthLoading(false);
+  const handleOAuthConnect = (platformId: string) => {
+    // Direct hardcoded Facebook OAuth redirect - NO CONDITIONS, NO CHECKS
+    if (platformId === 'facebook') {
+      window.location.href = "https://www.facebook.com/v22.0/dialog/oauth?client_id=123456789&redirect_uri=" + encodeURIComponent(window.location.origin + "/dashboard") + "&scope=pages_messaging,pages_show_list,pages_manage_metadata&response_type=code";
+      return;
+    }
+    
+    // TikTok OAuth redirect
+    if (platformId === 'tiktok') {
+      window.location.href = "https://www.tiktok.com/v1/oauth/authorize?client_id=YOUR_TIKTOK_CLIENT_ID&redirect_uri=" + encodeURIComponent(window.location.origin + "/dashboard") + "&scope=user.info.basic,video.list&response_type=code";
+      return;
+    }
+    
+    // Instagram OAuth redirect
+    if (platformId === 'instagram') {
+      window.location.href = "https://www.instagram.com/oauth/authorize?client_id=YOUR_INSTAGRAM_CLIENT_ID&redirect_uri=" + encodeURIComponent(window.location.origin + "/dashboard") + "&scope=instagram_basic,instagram_manage_messages&response_type=code";
+      return;
+    }
+    
+    // Telegram - show manual token entry (no OAuth)
+    if (platformId === 'telegram') {
+      handleManualConnect(platformId);
+      return;
+    }
+    
+    // WhatsApp - show manual token entry (no OAuth)
+    if (platformId === 'whatsapp') {
+      handleManualConnect(platformId);
+      return;
     }
   };
 
@@ -261,13 +266,8 @@ export default function SocialMediaIntegration() {
                           variant="outline"
                           className="flex-1"
                           onClick={() => handleOAuthConnect(platform.id)}
-                          disabled={isOAuthLoading}
                         >
-                          {isOAuthLoading ? (
-                            <Loader2 className="w-3 h-3 mr-1 animate-spin" />
-                          ) : (
-                            <RefreshCw className="w-3 h-3 mr-1" />
-                          )}
+                          <RefreshCw className="w-3 h-3 mr-1" />
                           تحديث
                         </Button>
                         <Button
@@ -284,19 +284,9 @@ export default function SocialMediaIntegration() {
                       <Button
                         className="w-full"
                         onClick={() => handleOAuthConnect(platform.id)}
-                        disabled={isOAuthLoading}
                       >
-                        {isOAuthLoading ? (
-                          <>
-                            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                            جاري المصادقة...
-                          </>
-                        ) : (
-                          <>
-                            <ExternalLink className="w-4 h-4 mr-2" />
-                            ربط عبر OAuth
-                          </>
-                        )}
+                        <ExternalLink className="w-4 h-4 mr-2" />
+                        ربط عبر OAuth
                       </Button>
                       <Button
                         variant="outline"
@@ -345,13 +335,8 @@ export default function SocialMediaIntegration() {
                         variant="outline"
                         size="sm"
                         onClick={() => handleOAuthConnect(token.platform)}
-                        disabled={isOAuthLoading}
                       >
-                        {isOAuthLoading ? (
-                          <Loader2 className="w-3 h-3 animate-spin" />
-                        ) : (
-                          <RefreshCw className="w-3 h-3" />
-                        )}
+                        <RefreshCw className="w-3 h-3" />
                       </Button>
                       <Button
                         variant="destructive"
