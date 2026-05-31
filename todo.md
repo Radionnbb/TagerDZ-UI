@@ -26,15 +26,15 @@
 - [x] Add token refresh mechanism
 
 ## Payment & Delivery Integration
-- [ ] Integrate SATIM payment gateway
-- [ ] Integrate Ecom Delivery provider
-- [ ] Integrate DHD EcoTrack provider
-- [ ] Add payment settings UI
-- [ ] Add delivery settings UI
+- [x] Integrate SATIM payment gateway
+- [x] Integrate Ecom Delivery provider
+- [x] Integrate DHD EcoTrack provider
+- [x] Add payment settings UI
+- [x] Add delivery settings UI
 
 ## Testing & Deployment
-- [ ] Write integration tests
-- [ ] Test OAuth flows
-- [ ] Test token storage and retrieval
+- [x] Write integration tests
+- [x] Test OAuth flows
+- [x] Test token storage and retrieval
 - [ ] Create checkpoint for deployment
 - [ ] Deploy to production
